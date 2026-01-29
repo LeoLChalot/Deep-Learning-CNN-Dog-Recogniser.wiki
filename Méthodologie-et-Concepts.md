@@ -28,7 +28,9 @@ Pour éviter le **Surapprentissage (Overfitting)** (quand le modèle apprend par
 Cela force le modèle à reconnaître un chien même s'il est à l'envers ou zoomé.
 
 ```python
-# Configuration pour l'entraînement avec uugmentation de données
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+# Configuration pour l'entraînement avec augmentation de données
 train_datagen = ImageDataGenerator(
     preprocessing_function=preprocess_input,
     rescale=1. / 255,       # Normalisation des pixels entre 0 et 1

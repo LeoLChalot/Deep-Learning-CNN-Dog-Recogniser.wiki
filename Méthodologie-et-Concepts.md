@@ -109,6 +109,13 @@ train_datagen = ImageDataGenerator(
     horizontal_flip=True,   # Rotation mirroir horizontale
     fill_mode="nearest"     # Technique de remplissage des pixel "morts"
 )
+
+# Configuration pour la validation
+valid_datagen = ImageDataGenerator(
+    preprocessing_function=preprocess_input,
+    rescale=1. / 255,
+    validation_split=0.2
+)
 ```
 
 ## 4. Callbacks et Optimisation
@@ -117,3 +124,19 @@ Pour un entraînement optimal, nous utilisons des "surveillants" (Callbacks) :
 - ModelCheckpoint : Sauvegarde uniquement la meilleure version du modèle.
 - EarlyStopping : Arrête l'entraînement si le modèle ne progresse plus (évite de perdre du temps).
 - ReduceLROnPlateau : Réduit la vitesse d'apprentissage (Learning Rate) quand la courbe de perte stagne, permettant d'atteindre le minimum global de l'erreur.
+
+```python
+# Callbacks
+checkpoint = ModelCheckpoint(f"models/{MODEL_NAME}/checkpoints/{CHECKPOINT_NAME}",
+                             monitor='val_accuracy',
+                             verbose=1,
+                             save_best_only=True,
+                             mode='max')
+
+# Stop l'apprentissage
+early_stop = EarlyStopping(monitor='val_loss',
+                           patience=5,
+                           restore_best_weights=True)
+
+callbacks_list = [checkpoint, early_stop]
+```

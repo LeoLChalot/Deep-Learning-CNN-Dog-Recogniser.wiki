@@ -24,4 +24,4 @@ Le fichier `index.html` est une **Single Page Application (SPA)** légère.
 ## Lancer l'Application
 1. Placez vos modèles `.keras` entraînés dans `api/models/`.
 2. Lancez le serveur : `cd Projet-Application-CNN-DeepLearning/api && uvicorn main:app --reload`
-- Ouvrez `application/index.html` dans votre navigateur.
+3. Ouvrez `application/index.html` dans votre navigateur.

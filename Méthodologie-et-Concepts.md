@@ -10,6 +10,27 @@ Ils fonctionnent comme l'œil humain :
 - Pooling : Réduit la taille de l'image pour garder l'essentiel et réduire les calculs.
 - Couches Denses (Fully Connected) : Prennent ces caractéristiques et décident de la race finale.
 
+```python
+from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras.layers import Dense, GlobalAveragePooling2D
+from tensorflow.keras.models import Model
+
+base_model = MobileNetV2(weights='imagenet', include_top=False, input_shape=(224, 224, 3))
+
+# "Geler" le modèle de base
+base_model.trainable = False
+
+# header de classification
+x = base_model.output
+x = GlobalAveragePooling2D()(x)
+x = Dropout(0.2)(x)
+
+predictions = Dense(num_classes, activation='softmax')(x)
+
+# Modèle final
+model = Model(inputs=base_model.input, outputs=predictions)
+```
+
 ## 2. Transfer Learning (Apprentissage par Transfert)
 
 Entraîner un CNN à partir de zéro demande des millions d'images. Pour ce projet, nous utilisons le Transfer Learning.

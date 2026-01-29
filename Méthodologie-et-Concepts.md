@@ -11,6 +11,60 @@ Ils fonctionnent comme l'œil humain :
 - Couches Denses (Fully Connected) : Prennent ces caractéristiques et décident de la race finale.
 
 ```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Dense, Dropout, GlobalAveragePooling2D, BatchNormalization, Activation
+
+model = Sequential([
+
+    # --- BLOC 1 : Détails fins (64 filtres) ---
+    Conv2D(32, (3, 3), padding='same', input_shape=(224, 224, 3), use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+
+    Conv2D(32, (3, 3), padding='same', use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+    MaxPooling2D(2, 2),
+
+    # --- BLOC 2 : Formes (64 filtres) ---
+    Conv2D(64, (3, 3), padding='same', use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+
+    Conv2D(64, (3, 3), padding='same', use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+    MaxPooling2D(2, 2),
+
+    # --- BLOC 3 : Concepts (128 filtres) ---
+    Conv2D(128, (3, 3), padding='same', use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+
+    Conv2D(128, (3, 3), padding='same', use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+    MaxPooling2D(2, 2),
+
+    # --- TÊTE DU RÉSEAU ---
+    GlobalAveragePooling2D(),
+
+    Dense(512, use_bias=False),
+    BatchNormalization(),
+    Activation('relu'),
+    Dropout(0.5),
+
+    Dense(num_classes, activation='softmax')
+])
+```
+## 2. Transfer Learning (Apprentissage par Transfert)
+
+Entraîner un CNN à partir de zéro demande des millions d'images. Pour ce projet, nous utilisons le Transfer Learning.
+- Le principe : On prend un modèle (ex: MobileNetV2) déjà entraîné sur ImageNet (14 millions d'images).
+- Feature Extraction : On "gèle" le corps du modèle pour conserver sa capacité à "voir".
+- Fine-Tuning : On remplace la dernière couche (la tête) par la nôtre (120 neurones pour nos 120 races) et on ré-entraîne légèrement certaines couches pour spécialiser le modèle aux chiens.
+
+```python
 from tensorflow.keras.applications import MobileNetV2
 from tensorflow.keras.layers import Dense, GlobalAveragePooling2D
 from tensorflow.keras.models import Model
@@ -30,13 +84,6 @@ predictions = Dense(num_classes, activation='softmax')(x)
 # Modèle final
 model = Model(inputs=base_model.input, outputs=predictions)
 ```
-
-## 2. Transfer Learning (Apprentissage par Transfert)
-
-Entraîner un CNN à partir de zéro demande des millions d'images. Pour ce projet, nous utilisons le Transfer Learning.
-- Le principe : On prend un modèle (ex: MobileNetV2) déjà entraîné sur ImageNet (14 millions d'images).
-- Feature Extraction : On "gèle" le corps du modèle pour conserver sa capacité à "voir".
-- Fine-Tuning : On remplace la dernière couche (la tête) par la nôtre (120 neurones pour nos 120 races) et on ré-entraîne légèrement certaines couches pour spécialiser le modèle aux chiens.
 
 ## 3. Data Augmentation
 

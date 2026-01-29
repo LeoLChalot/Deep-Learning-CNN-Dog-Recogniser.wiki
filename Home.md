@@ -28,4 +28,4 @@ Le projet est divisé en deux grandes parties :
 
 [[Détail des Modèles]] : Analyse des notebooks MobileNet, EfficientNet et Scratch.
 
-[[API et Interface Web]] : Comment fonctionne le déploiement.
+[API et Interface Web](https://github.com/LeoLChalot/Deep-Learning-CNN-Dog-Recogniser/wiki/Guide-Utilisation-API) : Comment fonctionne le déploiement.

@@ -27,6 +27,20 @@ Pour éviter le **Surapprentissage (Overfitting)** (quand le modèle apprend par
 
 Cela force le modèle à reconnaître un chien même s'il est à l'envers ou zoomé.
 
+```python
+# Configuration pour l'entraînement avec uugmentation de données
+train_datagen = ImageDataGenerator(
+    preprocessing_function=preprocess_input,
+    rescale=1. / 255,       # Normalisation des pixels entre 0 et 1
+    validation_split=0.2,   # 20% des données serviront à la validation
+    rotation_range=40,      # Rotation aléatoire jusqu'à 20 degrés
+    width_shift_range=0.2,  # Décalage horizontal
+    height_shift_range=0.2, # Décalage vertical
+    horizontal_flip=True,   # Rotation mirroir horizontale
+    fill_mode="nearest"     # Technique de remplissage des pixel "morts"
+)
+```
+
 ## 4. Callbacks et Optimisation
 
 Pour un entraînement optimal, nous utilisons des "surveillants" (Callbacks) :

@@ -28,4 +28,4 @@ Le projet est divisé en deux grandes parties :
 
 [[Détail des Modèles|Modèles et Performances]] : Analyse des notebooks MobileNet, EfficientNet et Scratch.
 
-[API et Interface Web] : Comment fonctionne le déploiement.
+[[Guide Utilisation API|Utilisation de l'application]] : Comment fonctionne le déploiement.

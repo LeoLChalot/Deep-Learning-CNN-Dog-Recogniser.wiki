@@ -22,10 +22,10 @@ Le projet est divisé en deux grandes parties :
 
 # Navigation
 
-[[Installation et Configuration]]: Préparer l'environnement et le GPU.
+[[Installation et Configuration]] : Préparer l'environnement et le GPU.
 
 [[Méthodologie et Concepts]] : Comprendre le Transfer Learning et les CNN.
 
-[[Détail des Modèles]] : Analyse des notebooks MobileNet, EfficientNet et Scratch.
+[[Détail des Modèles|Modèles et Performances]] : Analyse des notebooks MobileNet, EfficientNet et Scratch.
 
-[API et Interface Web](https://github.com/LeoLChalot/Deep-Learning-CNN-Dog-Recogniser/wiki/Guide-Utilisation-API) : Comment fonctionne le déploiement.
+[API et Interface Web] : Comment fonctionne le déploiement.

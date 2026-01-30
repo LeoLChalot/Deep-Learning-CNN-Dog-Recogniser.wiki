@@ -14,48 +14,98 @@ Ils fonctionnent comme l'œil humain :
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Conv2D, MaxPooling2D, Dense, Dropout, GlobalAveragePooling2D, BatchNormalization, Activation
 
-model = Sequential([
+N_CLASSES = len(train_generator.class_indices)
+INPUT_SHAPE = (224, 224, 3)
+METRICS = ['accuracy']
+LOSS = 'categorical_crossentropy'
+OPTIMIZER = 'adam'
 
-    # --- BLOC 1 : Détails fins (64 filtres) ---
-    Conv2D(32, (3, 3), padding='same', input_shape=(224, 224, 3), use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
+def build_advanced_model(input_shape, n_classes):
+    inputs = layers.Input(shape=input_shape)
 
-    Conv2D(32, (3, 3), padding='same', use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
-    MaxPooling2D(2, 2),
+    # --- BLOC SQUEEZE-EXCITATION (Attention) ---
+    def se_block(x_se, filters, ratio=16):
+        # Réduit l'image à 1x1 pixel par canal (moyenne générale)
+        se = layers.GlobalAveragePooling2D()(x_se)
+        # Compression
+        se = layers.Dense(filters // ratio, activation='relu', use_bias=False)(se)
+        # Étirement et application de sigmoid (poids entre 0 et 1)
+        se = layers.Dense(filters, activation='sigmoid', use_bias=False)(se)
+        # Canaux d'origine * poids
+        return layers.Multiply()([x_se, se])
 
-    # --- BLOC 2 : Formes (64 filtres) ---
-    Conv2D(64, (3, 3), padding='same', use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
+    # --- BLOC RÉSIDUEL COMPLET ---
+    def res_conv_block(x_res, filters, stride=1):
+        shortcut = x_res
+        # 1. Gestion du raccourci (Shortcut)
+        if stride > 1 or x_res.shape[-1] != filters:
+            shortcut = layers.Conv2D(
+                filters,
+                (1, 1),
+                strides=stride,
+                use_bias=False,
+                kernel_regularizer=regularizers.l2(1e-4))(x_res)
 
-    Conv2D(64, (3, 3), padding='same', use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
-    MaxPooling2D(2, 2),
+            shortcut = layers.BatchNormalization()(shortcut)
 
-    # --- BLOC 3 : Concepts (128 filtres) ---
-    Conv2D(128, (3, 3), padding='same', use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
+        # 2. Branche principale (Convolution A)
+        x_res = layers.Conv2D(
+            filters,
+            (3, 3),
+            strides=stride,
+            padding='same',
+            use_bias=False,
+            kernel_regularizer=regularizers.l2(1e-4))(x_res)
 
-    Conv2D(128, (3, 3), padding='same', use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
-    MaxPooling2D(2, 2),
+        x_res = layers.BatchNormalization()(x_res)
+        x_res = layers.Activation('swish')(x_res)
+        # 3. Branche principale (Convolution B)
+        x_res = layers.Conv2D(
+            filters,
+            (3, 3),
+            padding='same',
+            use_bias=False,
+            kernel_regularizer=regularizers.l2(1e-4))(x_res)
+
+        x_res = layers.BatchNormalization()(x_res)
+        # 4. Intégration de l'Attention (SE Block)
+        x_res = se_block(x_res, filters)
+        # 5. Skip Connection
+        x_res = layers.Add()([x_res, shortcut])
+        x_res = layers.Activation('swish')(x_res) # Activation finale du bloc
+
+        return x_res
+
+    # --- DÉBUT DE L'ARCHITECTURE ---
+    # Convolution initiale
+    x = layers.Conv2D(32, (3, 3), strides=1, padding='same', use_bias=False)(inputs)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation('swish')(x)
+
+    # --- EMPILEMENT DES BLOCS ---
+    x = res_conv_block(x, 64, stride=2)   # Réduit la taille /2
+    x = res_conv_block(x, 64, stride=1)   # Garde la taille (plus de profondeur)
+
+    x = res_conv_block(x, 128, stride=2)
+    x = res_conv_block(x, 128, stride=1)
+
+    x = res_conv_block(x, 256, stride=2)
+    x = res_conv_block(x, 256, stride=1)
+
+    x = res_conv_block(x, 512, stride=2)
+    x = res_conv_block(x, 512, stride=1)
 
     # --- TÊTE DU RÉSEAU ---
-    GlobalAveragePooling2D(),
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dropout(0.4)(x)
+    outputs = layers.Dense(
+        n_classes,
+        activation='softmax'
+    )(x)
+    return models.Model(inputs, outputs)
 
-    Dense(512, use_bias=False),
-    BatchNormalization(),
-    Activation('relu'),
-    Dropout(0.5),
-
-    Dense(num_classes, activation='softmax')
-])
+# Création
+model = build_advanced_model(INPUT_SHAPE, N_CLASSES)
 ```
 ## 2. Transfer Learning (Apprentissage par Transfert)
 
